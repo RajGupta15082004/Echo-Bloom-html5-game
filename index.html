@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Echo Bloom</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden" aria-hidden="true">
+      <div class="hud-left">
+        <div class="hud-pill level-pill">
+          <span id="hud-zone" class="hud-zone">Whispering Glade</span>
+          <span id="hud-level" class="hud-level">Level 1</span>
+        </div>
+        <div class="hud-pill light-pill" title="Light Energy">
+          <span class="hud-icon light-icon">✦</span>
+          <div class="light-bar-track">
+            <div id="hud-light-fill" class="light-bar-fill"></div>
+          </div>
+          <span id="hud-light-text" class="hud-value">100%</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-pill firefly-pill" title="Fireflies Woken">
+          <span class="hud-icon firefly-icon">●</span>
+          <span id="hud-fireflies" class="hud-value">0 / 2</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (Esc / P)" aria-label="Pause">❚❚</button>
+      </div>
+    </div>
+
+    <!-- Onboarding / Contextual Toast -->
+    <div id="prompt-banner" class="prompt-banner hidden"></div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls" class="hidden">
+      <div id="joystick-zone" class="joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <button id="btn-touch-pulse" class="touch-pulse-btn" aria-label="Echo Pulse">
+        <span class="pulse-ring-icon"></span>
+        <span>PULSE</span>
+      </button>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="screen-title" class="overlay-screen">
+      <div class="title-card">
+        <div class="title-badge">ORIGINAL HTML5 PUZZLE ADVENTURE</div>
+        <h1 class="game-title">ECHO <span>BLOOM</span></h1>
+        <p class="game-tagline">Send out glowing sonar rings. Wake the sleeping fireflies. Escape the dark garden before your light fades.</p>
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary btn-lg">Play</button>
+          <button id="btn-levels" class="btn btn-secondary">Level Select</button>
+          <button id="btn-howto" class="btn btn-secondary">How to Play</button>
+        </div>
+        <div class="title-footer">
+          <span id="title-progress-summary">0 / 45 ★ Collected</span>
+          <button id="btn-title-mute" class="text-btn">Sound: On</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="screen-howto" class="overlay-screen hidden">
+      <div class="modal-card">
+        <h2>How to Play</h2>
+        <div class="howto-grid">
+          <div class="howto-item">
+            <div class="howto-icon" style="color:#7ef9ff;">◎</div>
+            <div>
+              <strong>Echo Pulse</strong>
+              <p>Press <kbd>Space</kbd>, click, or tap to send a glowing sonar ring that briefly reveals the dark maze. Each pulse uses Light.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon" style="color:#ffe27a;">✦</div>
+            <div>
+              <strong>Move &amp; Wake Fireflies</strong>
+              <p>Use <kbd>WASD</kbd> / <kbd>Arrows</kbd> (or the touch joystick) to glide through the garden and wake every sleeping firefly.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon" style="color:#69f0ae;">💧</div>
+            <div>
+              <strong>Nectar &amp; Hazards</strong>
+              <p>Collect glowing nectar drops to refill Light. Avoid thorns, moving vines, and Shadow Moths attracted to your pulses.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon" style="color:#c792ea;">☽</div>
+            <div>
+              <strong>Moon Gate</strong>
+              <p>Once all fireflies are awake, reach the glowing Moon Gate to complete the level and earn up to 3 stars.</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-howto-close" class="btn btn-primary">Got It</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Select Modal -->
+    <div id="screen-levels" class="overlay-screen hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2>Select Level</h2>
+          <span id="levels-star-total" class="star-total">0 / 45 ★</span>
+        </div>
+        <div id="level-zones-container" class="level-zones-container"></div>
+        <div class="modal-actions">
+          <button id="btn-levels-back" class="btn btn-secondary">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="screen-pause" class="overlay-screen hidden">
+      <div class="modal-card modal-compact">
+        <h2>Paused</h2>
+        <p id="pause-level-label" class="modal-subtitle">Level 1 — Whispering Glade</p>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-primary">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">Restart Level</button>
+          <button id="btn-pause-levels" class="btn btn-secondary">Level Select</button>
+          <button id="btn-pause-title" class="btn btn-ghost">Title Screen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete Modal -->
+    <div id="screen-complete" class="overlay-screen hidden">
+      <div class="modal-card modal-compact">
+        <div class="complete-badge">GARDEN ILLUMINATED</div>
+        <h2 id="complete-title">Level Complete!</h2>
+        <div id="complete-stars" class="stars-display" aria-label="Stars earned">
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Score</span>
+            <span id="stat-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Light Left</span>
+            <span id="stat-light" class="stat-value">0%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Time</span>
+            <span id="stat-time" class="stat-value">0.0s</span>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="btn btn-primary btn-lg">Next Level</button>
+          <div class="btn-row">
+            <button id="btn-complete-replay" class="btn btn-secondary">Replay</button>
+            <button id="btn-complete-levels" class="btn btn-secondary">Levels</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="screen-gameover" class="overlay-screen hidden">
+      <div class="modal-card modal-compact">
+        <div class="gameover-badge">DARKNESS FELL</div>
+        <h2>Your Light Faded</h2>
+        <p class="modal-subtitle">Pulse wisely, collect nectar drops, and remember the path.</p>
+        <div class="menu-buttons">
+          <button id="btn-retry" class="btn btn-primary btn-lg">Try Again</button>
+          <div class="btn-row">
+            <button id="btn-gameover-levels" class="btn btn-secondary">Level Select</button>
+            <button id="btn-gameover-title" class="btn btn-ghost">Title</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

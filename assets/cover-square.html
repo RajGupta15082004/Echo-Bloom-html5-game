@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Echo Bloom — Square Thumbnail (512x512)</title>
+  <style>
+    body { margin: 0; background: #020308; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: system-ui, sans-serif; color: #eaf6ff; gap: 14px; }
+    canvas { max-width: 90vw; max-height: 80vh; border: 1px solid rgba(126,249,255,0.25); box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+    button { padding: 10px 22px; border-radius: 999px; border: none; background: linear-gradient(135deg, #7ef9ff, #ffe27a); color: #04101c; font-weight: 800; font-size: 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="512" height="512"></canvas>
+  <button id="dl">Download PNG (512×512)</button>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 512, H = 512;
+
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.54, 15, W * 0.5, H * 0.54, W * 0.65);
+    bg.addColorStop(0, '#0a1930');
+    bg.addColorStop(0.55, '#050a16');
+    bg.addColorStop(1, '#02040a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = W * 0.5, cy = H * 0.56;
+
+    [[85, 0.9, 4, '#7ef9ff'], [155, 0.6, 3.5, '#7ef9ff'], [220, 0.3, 3, '#ffe27a']].forEach(([r, a, w, col]) => {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = a;
+      ctx.lineWidth = w;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    function drawFlower(x, y, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * size * 0.7, Math.sin(a) * size * 0.7, size * 0.48, size * 0.25, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fff9d6';
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    [
+      [115, 220, 17, '#ff79c6'], [400, 235, 18, '#69f0ae'],
+      [135, 395, 19, '#ffe27a'], [385, 400, 17, '#c792ea']
+    ].forEach(([x, y, s, col]) => drawFlower(x, y, s, col));
+
+    const halo = ctx.createRadialGradient(cx, cy, 5, cx, cy, 85);
+    halo.addColorStop(0, 'rgba(255, 236, 153, 0.55)');
+    halo.addColorStop(0.5, 'rgba(126, 249, 255, 0.2)');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 85, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = 'rgba(210, 250, 255, 0.8)';
+    ctx.beginPath();
+    ctx.ellipse(-10, -18, 20, 10, -0.55, 0, Math.PI * 2);
+    ctx.ellipse(-10, 18, 20, 10, 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffe27a';
+    ctx.shadowColor = '#7ef9ff';
+    ctx.shadowBlur = 24;
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(4, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 66px "Segoe UI", system-ui, sans-serif';
+    ctx.shadowColor = 'rgba(126, 249, 255, 0.7)';
+    ctx.shadowBlur = 20;
+    ctx.fillText('ECHO', W / 2, 92);
+    ctx.fillStyle = '#7ef9ff';
+    ctx.fillText('BLOOM', W / 2, 158);
+    ctx.restore();
+
+    document.getElementById('dl').onclick = () => {
+      const a = document.createElement('a');
+      a.download = 'echo-bloom-thumbnail-square-512x512.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+  </script>
+</body>
+</html>
