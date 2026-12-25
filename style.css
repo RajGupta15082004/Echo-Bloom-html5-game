@@ -459,9 +459,15 @@ body {
 /* How to Play */
 .howto-grid {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   text-align: left;
-  margin: 18px 0 22px;
+  margin: 14px 0 20px;
+}
+
+.howto-scroll {
+  max-height: 56vh;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .howto-item {
