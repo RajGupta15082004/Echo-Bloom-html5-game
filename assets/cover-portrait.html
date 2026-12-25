@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Echo Bloom — Portrait Cover (800x1200)</title>
+  <style>
+    body { margin: 0; background: #020308; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: system-ui, sans-serif; color: #eaf6ff; gap: 14px; }
+    canvas { max-width: 90vw; max-height: 82vh; border: 1px solid rgba(126,249,255,0.25); box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+    button { padding: 10px 22px; border-radius: 999px; border: none; background: linear-gradient(135deg, #7ef9ff, #ffe27a); color: #04101c; font-weight: 800; font-size: 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="800" height="1200"></canvas>
+  <button id="dl">Download PNG (800×1200)</button>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 800, H = 1200;
+
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.58, 30, W * 0.5, H * 0.58, H * 0.65);
+    bg.addColorStop(0, '#0a1930');
+    bg.addColorStop(0.55, '#050a16');
+    bg.addColorStop(1, '#02040a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = W * 0.5, cy = H * 0.6;
+
+    // Echo rings
+    [[120, 0.9, 5, '#7ef9ff'], [235, 0.6, 4, '#7ef9ff'], [350, 0.3, 3.5, '#ffe27a']].forEach(([r, a, w, col]) => {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = a;
+      ctx.lineWidth = w;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 28;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    function drawFlower(x, y, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 20;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * size * 0.7, Math.sin(a) * size * 0.7, size * 0.48, size * 0.25, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fff9d6';
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    [
+      [180, 560, 24, '#ff79c6'], [620, 580, 26, '#69f0ae'],
+      [230, 910, 28, '#ffe27a'], [580, 920, 25, '#c792ea'],
+      [400, 1020, 22, '#7ef9ff'], [140, 770, 20, '#69f0ae']
+    ].forEach(([x, y, s, col]) => drawFlower(x, y, s, col));
+
+    // Firefly
+    const halo = ctx.createRadialGradient(cx, cy, 8, cx, cy, 130);
+    halo.addColorStop(0, 'rgba(255, 236, 153, 0.55)');
+    halo.addColorStop(0.5, 'rgba(126, 249, 255, 0.2)');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 130, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = 'rgba(210, 250, 255, 0.8)';
+    ctx.beginPath();
+    ctx.ellipse(-14, -26, 28, 14, -0.55, 0, Math.PI * 2);
+    ctx.ellipse(-14, 26, 28, 14, 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffe27a';
+    ctx.shadowColor = '#7ef9ff';
+    ctx.shadowBlur = 34;
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(6, 0, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Title
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 112px "Segoe UI", system-ui, sans-serif';
+    ctx.shadowColor = 'rgba(126, 249, 255, 0.65)';
+    ctx.shadowBlur = 28;
+    ctx.fillText('ECHO', W / 2, 210);
+    ctx.fillStyle = '#7ef9ff';
+    ctx.fillText('BLOOM', W / 2, 325);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#b9d4ea';
+    ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('PULSE THE DARK. WAKE THE GARDEN.', W / 2, 385);
+    ctx.restore();
+
+    document.getElementById('dl').onclick = () => {
+      const a = document.createElement('a');
+      a.download = 'echo-bloom-cover-portrait-800x1200.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+  </script>
+</body>
+</html>
